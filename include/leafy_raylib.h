@@ -466,4 +466,30 @@ static inline Vector2 lf_screenshake_update(LF_ScreenShake *shake, float dt) {
     return offset;
 }
 
+// ============================================================================
+// Effect
+// ============================================================================
+
+typedef struct {
+  float duration;
+  Color color;
+  float timer;
+} LF_Flash ;
+
+static inline LF_Flash lf_flash_create(float duration,Color color){
+  return (LF_Flash){ duration,color,duration};
+}
+
+static inline void lf_flash_draw(LF_Flash *flash, float dt){
+  if (flash->timer > 0) {
+    flash->timer -= dt;
+    float alpha = (flash->timer / flash->duration);
+
+    Color draw_color = flash->color;
+    draw_color.a = (unsigned char)(alpha * 255);
+
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), draw_color);
+  }
+}
+
 #endif
