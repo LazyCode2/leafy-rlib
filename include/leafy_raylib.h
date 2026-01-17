@@ -432,4 +432,38 @@ static inline void lf_draw_animation(Texture2D tex, LF_Animation anim,
   Vector2 origin = {0, 0};
   DrawTexturePro(tex, anim.frame_rect, dest, origin, 0.0f, tint);
 }
+
+// ============================================================================
+// ScreenShake
+// ============================================================================
+
+typedef struct {
+    float intensity;
+    float duration;
+    float timer;
+} LF_ScreenShake;
+
+// Initialize a screen shake
+static inline LF_ScreenShake lf_screenshake_create(float intensity, float duration){
+  return (LF_ScreenShake){ intensity, duration, duration };
+}
+
+// Returns a Vector2 to be added to camera's target
+static inline Vector2 lf_screenshake_update(LF_ScreenShake *shake, float dt) {
+    Vector2 offset = { 0.0f, 0.0f };
+
+    if (shake->timer > 0) {
+        shake->timer -= dt;
+        
+        float current_intensity = shake->intensity * (shake->timer / shake->duration);
+        
+        offset.x = lf_rand_float(-current_intensity, current_intensity);
+        offset.y = lf_rand_float(-current_intensity, current_intensity);
+    } else {
+        shake->intensity = 0;
+    }
+
+    return offset;
+}
+
 #endif
